@@ -23,6 +23,8 @@ public final class Title {
 
     private final String id;
     private final String category;
+    /** Groupe du menu, null sans groupe. */
+    private final String group;
     private final String permission;
     private final boolean hidden;
     private final String icon;
@@ -37,11 +39,12 @@ public final class Title {
     private final long frameMillis;
     private final Map<Integer, Rendering> adaptiveRenderings = new ConcurrentHashMap<>();
 
-    public Title(String id, String category, String permission, boolean hidden, String icon, boolean glint,
-                 List<String> obtain, TitleStyle style, VariantKind variantKind, String variantLabel,
+    public Title(String id, String category, String group, String permission, boolean hidden, String icon,
+                 boolean glint, List<String> obtain, TitleStyle style, VariantKind variantKind, String variantLabel,
                  TitleStyle alternateStyle, long frameMillis) {
         this.id = id;
         this.category = category;
+        this.group = group;
         this.permission = permission;
         this.hidden = hidden;
         this.icon = icon;
@@ -62,6 +65,11 @@ public final class Title {
 
     public String category() {
         return category;
+    }
+
+    /** Groupe du menu (groups de titles.yml), null sans groupe. */
+    public String group() {
+        return group;
     }
 
     public String permission() {

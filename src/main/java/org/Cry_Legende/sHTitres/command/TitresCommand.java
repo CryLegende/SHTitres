@@ -2,6 +2,7 @@ package org.Cry_Legende.sHTitres.command;
 
 import org.Cry_Legende.sHTitres.SHTitres;
 import org.Cry_Legende.sHTitres.menu.TitleMenu;
+import org.Cry_Legende.sHTitres.title.TitleGroup;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -9,6 +10,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,13 +37,44 @@ public final class TitresCommand implements CommandExecutor, TabCompleter {
         }
         String category = alias.startsWith("titre_speciaux") ? "speciaux" : "titres";
         int page = alias.equals("titres2") || alias.equals("titre_speciaux2") ? 1 : 0;
+        // /titres <groupe> : titres d'un groupe directement (ex. /titres noel depuis un menu de Noël)
+        if (args.length >= 1) {
+            TitleGroup group = group(args[0]);
+            if (group != null) {
+                TitleMenu.open(plugin, player, group.category(), group.id(), 0);
+                return true;
+            }
+        }
         TitleMenu.open(plugin, player, category, page);
         return true;
+    }
+
+    private TitleGroup group(String id) {
+        String wanted = id.toLowerCase(Locale.ROOT);
+        for (String category : plugin.settings().categories.keySet()) {
+            for (TitleGroup group : plugin.titles().groups(category)) {
+                if (group.id().equals(wanted)) {
+                    return group;
+                }
+            }
+        }
+        return null;
     }
 
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias,
                                       @NotNull String[] args) {
-        return List.of();
+        if (args.length != 1) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String category : plugin.settings().categories.keySet()) {
+            for (TitleGroup group : plugin.titles().groups(category)) {
+                if (group.id().startsWith(args[0].toLowerCase(Locale.ROOT))) {
+                    out.add(group.id());
+                }
+            }
+        }
+        return out;
     }
 }

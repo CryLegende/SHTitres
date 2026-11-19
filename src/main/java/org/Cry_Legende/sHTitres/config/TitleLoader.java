@@ -4,6 +4,7 @@ import org.Cry_Legende.sHTitres.render.Animation;
 import org.Cry_Legende.sHTitres.render.Colors;
 import org.Cry_Legende.sHTitres.render.TitleStyle;
 import org.Cry_Legende.sHTitres.title.Title;
+import org.Cry_Legende.sHTitres.title.TitleGroup;
 import org.Cry_Legende.sHTitres.title.TitleRegistry;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -12,8 +13,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /** Lecture de titles.yml. */
@@ -41,12 +44,13 @@ public final class TitleLoader {
     public static Result read(YamlConfiguration yaml, Set<String> categories, long frameMillis) {
         List<String> warnings = new ArrayList<>();
         List<Title> titles = new ArrayList<>();
+        Map<String, TitleGroup> groups = readGroups(yaml.getConfigurationSection("groups"), categories, warnings);
         ConfigurationSection borders = yaml.getConfigurationSection("borders");
         ConfigurationSection obtainPresets = yaml.getConfigurationSection("obtain-presets");
         ConfigurationSection section = yaml.getConfigurationSection("titles");
         if (section == null) {
             warnings.add("titles.yml : aucune section titles");
-            return new Result(new TitleRegistry(titles), warnings);
+            return new Result(new TitleRegistry(titles, List.copyOf(groups.values())), warnings);
         }
         for (String key : section.getKeys(false)) {
             ConfigurationSection entry = section.getConfigurationSection(key);
@@ -55,20 +59,57 @@ public final class TitleLoader {
             }
             String id = key.toLowerCase(Locale.ROOT);
             try {
-                titles.add(readTitle(id, entry, borders, obtainPresets, categories, frameMillis, warnings));
+                titles.add(readTitle(id, entry, borders, obtainPresets, categories, groups, frameMillis, warnings));
             } catch (IllegalArgumentException e) {
                 warnings.add("titre " + id + " ignoré : " + e.getMessage());
             }
         }
-        return new Result(new TitleRegistry(titles), warnings);
+        return new Result(new TitleRegistry(titles, List.copyOf(groups.values())), warnings);
+    }
+
+    /** Section groups : rangées du menu d'une catégorie, dans l'ordre du fichier. */
+    private static Map<String, TitleGroup> readGroups(ConfigurationSection section, Set<String> categories,
+                                                      List<String> warnings) {
+        Map<String, TitleGroup> groups = new LinkedHashMap<>();
+        if (section == null) {
+            return groups;
+        }
+        for (String key : section.getKeys(false)) {
+            ConfigurationSection entry = section.getConfigurationSection(key);
+            if (entry == null) {
+                continue;
+            }
+            String id = key.toLowerCase(Locale.ROOT);
+            String category = entry.getString("category", "");
+            if (!categories.contains(category)) {
+                warnings.add("groupe " + id + " ignoré : catégorie inconnue « " + category + " »");
+                continue;
+            }
+            groups.put(id, new TitleGroup(id, category, entry.getString("icon", "NAME_TAG"),
+                    entry.getString("name", id), entry.getStringList("lore"), entry.getBoolean("glint", true)));
+        }
+        return groups;
     }
 
     private static Title readTitle(String id, ConfigurationSection entry, ConfigurationSection borders,
-                                   ConfigurationSection obtainPresets, Set<String> categories, long frameMillis,
-                                   List<String> warnings) {
+                                   ConfigurationSection obtainPresets, Set<String> categories,
+                                   Map<String, TitleGroup> groups, long frameMillis, List<String> warnings) {
         String category = entry.getString("category", "");
         if (!categories.contains(category)) {
             throw new IllegalArgumentException("catégorie inconnue « " + category + " »");
+        }
+        String group = entry.getString("group");
+        if (group != null) {
+            group = group.toLowerCase(Locale.ROOT);
+            TitleGroup known = groups.get(group);
+            if (known == null || !known.category().equals(category)) {
+                warnings.add("titre " + id + " : groupe « " + group + " » inconnu dans la catégorie " + category
+                        + ", titre rangé en fin de menu");
+                group = null;
+            }
+        } else if (groups.values().stream().anyMatch(g -> g.category().equals(category))) {
+            warnings.add("titre " + id + " : pas de group alors que la catégorie " + category
+                    + " est rangée par groupes, titre rangé en fin de menu");
         }
         String permission = entry.getString("permission", "");
         if (permission.isBlank()) {
@@ -106,7 +147,7 @@ public final class TitleLoader {
             obtain = List.of();
         }
 
-        return new Title(id, category, permission, entry.getBoolean("hidden", false),
+        return new Title(id, category, group, permission, entry.getBoolean("hidden", false),
                 entry.getString("icon", "NAME_TAG"), entry.getBoolean("glint", false), obtain, style, kind, label,
                 alternate, frameMillis);
     }

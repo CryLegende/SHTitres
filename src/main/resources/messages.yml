@@ -34,6 +34,9 @@ menu:
   # Nom du menu : titre suivi de « (page/pages) » quand la catégorie a plusieurs pages.
   title: "&8&lCosmétiques &8| {categorie}"
   title-pages: "&8&lCosmétiques &8| {categorie} ({page}/{pages})"
+  # Nom du menu des titres d'un groupe ({groupe} = nom du groupe sans couleurs)
+  title-group: "&8&lTitres &8| {groupe}"
+  title-group-pages: "&8&lTitres &8| {groupe} ({page}/{pages})"
   categories:
     titres: "Titres"
     speciaux: "Titres Spéciaux"
@@ -68,6 +71,16 @@ menu:
   lore-buy:
     - ""
     - "&7&o(( &e&oCliquez &7&opour acheter &7&o))"
+  # Titre non possédé d'une catégorie « unowned: show »
+  lore-not-owned:
+    - ""
+    - "&c✖ &7Non obtenu"
+  # Choix du groupe (catégorie rangée par groupes) : lignes ajoutées sous la description de chaque icône
+  group-open:
+    - ""
+    - "&7&o(( &e&oCliquez pour voir &7&o))"
+  # Icône des titres d'une catégorie rangée par groupes qui n'ont pas de groupe connu
+  group-other: "&7&lAutres"
   locked-item:
     name: "&cTitre non obtenu"
     lore:

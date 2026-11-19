@@ -2,6 +2,7 @@
 #
 # Un titre :
 #   category    catégorie du menu (config.yml, categories)
+#   group       groupe du menu (section groups) : obligatoire dans une catégorie rangée par groupes
 #   permission  permission qui fait posséder le titre (tag.<titre>)
 #   icon        icône du menu : un matériau (PUMPKIN) ou une tête « basehead-<texture base64> »
 #   glint       icône enchantée (true/false)
@@ -41,6 +42,25 @@ obtain-presets:
   box-cosmetiques:
     - " &8• &7Titre uniquement obtenable dans la"
     - "&7box &d&lCosmétiques"
+
+# Sous-menus d'une catégorie : une catégorie qui a des groupes s'ouvre sur le choix du groupe, une icône par groupe ;
+# un clic ouvre les titres du groupe (/titres <groupe> les ouvre directement). Chaque titre de la catégorie dit le sien
+# avec « group: ». name et lore en codes & ; {obtenus} et {total} = titres du groupe possédés / affichés au joueur.
+groups:
+  evenements:
+    category: speciaux
+    icon: CLOCK
+    name: "&e&lÉvènements"
+    lore:
+      - ""
+      - " &8• &7Obtenus : &f{obtenus}&7/&f{total}"
+  serveurs:
+    category: speciaux
+    icon: AMETHYST_CLUSTER
+    name: "&b&lServeurs"
+    lore:
+      - ""
+      - " &8• &7Obtenus : &f{obtenus}&7/&f{total}"
 
 titles:
 
@@ -90,6 +110,7 @@ titles:
 
   diamant:
     category: speciaux
+    group: serveurs
     permission: tag.diamant
     icon: DIAMOND
     glint: true
@@ -105,6 +126,7 @@ titles:
 
   love:
     category: speciaux
+    group: evenements
     permission: tag.love
     icon: RED_CANDLE
     left: "<#FF4D6D>❤ "
@@ -126,6 +148,7 @@ titles:
 
   secret:
     category: speciaux
+    group: evenements
     permission: tag.secret
     icon: BLUE_ICE
     hidden: true

@@ -45,7 +45,7 @@ Les anciens menus posaient le titre en suffixe LuckPerms. Avec `migration.luckpe
 
 | Commande | Description | Permission |
 |---|---|---|
-| `/titres` | Ouvre le menu des titres. | `shtitres.use` |
+| `/titres [groupe]` | Ouvre le menu des titres ; avec un groupe (`/titres noel`), ouvre directement les titres de ce groupe. | `shtitres.use` |
 | `/shtitres set <joueur> <titre> [variant]` | Pose un titre à un joueur. | `shtitres.admin.set` |
 | `/shtitres clear <joueur>` | Retire le titre d'un joueur. | `shtitres.admin.clear` |
 | `/shtitres info <joueur>` | Titre enregistré d'un joueur. | `shtitres.admin.info` |
@@ -53,6 +53,10 @@ Les anciens menus posaient le titre en suffixe LuckPerms. Avec `migration.luckpe
 | `/shtitres reload` | Recharge `config.yml`, `titles.yml` et `messages.yml`. Si un fichier est invalide, rien n'est remplacé. La base et la reprise demandent un redémarrage. | `shtitres.admin.reload` |
 
 Alias de `/titres` : `/titre`, `/tags`, `/tag`, `/titres2`, `/titre_speciaux`, `/titre_speciaux2` (les anciens noms des menus ouvrent la même page qu'avant).
+
+### Sous-menus par groupe
+
+Une catégorie peut être rangée en groupes (section `groups` de `titles.yml`, clé `group` de chaque titre). Elle s'ouvre alors sur le choix du groupe : une icône par groupe, avec le nombre de titres obtenus. Un clic ouvre les titres du groupe ; le bouton retour revient au choix. Avec `unowned: show` (`config.yml`), un titre non possédé est affiché avec sa façon de l'obtenir et marqué « Non obtenu ».
 
 ## Placeholders
 

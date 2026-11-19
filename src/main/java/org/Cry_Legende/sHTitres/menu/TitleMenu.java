@@ -10,6 +10,7 @@ import org.Cry_Legende.sHTitres.player.Selections;
 import org.Cry_Legende.sHTitres.render.Colors;
 import org.Cry_Legende.sHTitres.render.Rendering;
 import org.Cry_Legende.sHTitres.title.Title;
+import org.Cry_Legende.sHTitres.title.TitleGroup;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -25,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -35,12 +37,24 @@ import java.util.UUID;
  */
 public final class TitleMenu implements InventoryHolder {
 
+    /** Groupe des titres d'une catégorie rangée par groupes qui n'ont pas de groupe connu. */
+    private static final String OTHERS = "";
+
     private final SHTitres plugin;
     private final Player viewer;
     private final List<String> categoryOrder;
     private String category;
+    /**
+     * Catégorie rangée par groupes (groups de titles.yml) : groupe ouvert, null pour le choix du groupe. Sans groupes
+     * dans la catégorie : toujours null.
+     */
+    private String group;
     private int page;
     private int pages = 1;
+    /** Icône de groupe de chaque case du choix du groupe. */
+    private final Map<Integer, String> groupSlots = new HashMap<>();
+    /** Ce que montre un titre non possédé de la catégorie affichée. */
+    private Settings.Unowned unowned = Settings.Unowned.BUY;
     private Inventory inventory;
     /** Titre affiché dans chaque case (possédé ou en vente ; pas les barrières). */
     private final Map<Integer, Title> slots = new HashMap<>();
@@ -58,7 +72,13 @@ public final class TitleMenu implements InventoryHolder {
     }
 
     public static void open(SHTitres plugin, Player player, String category, int page) {
+        open(plugin, player, category, null, page);
+    }
+
+    /** @param group groupe à ouvrir dans une catégorie rangée par groupes, null pour le choix du groupe */
+    public static void open(SHTitres plugin, Player player, String category, String group, int page) {
         TitleMenu menu = new TitleMenu(plugin, player, category, page);
+        menu.group = group;
         menu.build();
         player.openInventory(menu.inventory);
         plugin.playSound(player, plugin.settings().soundOpen);
@@ -95,60 +115,227 @@ public final class TitleMenu implements InventoryHolder {
                 visible.add(title);
             }
         }
+        Settings.Category current = settings().categories.get(category);
+        unowned = current == null ? Settings.Unowned.BUY : current.unowned();
+        ItemStack border = pane(settings().borderMaterial, false);
+        ItemStack accent = pane(settings().accentMaterial, current != null && current.accentGlint());
+        slots.clear();
+        ownedSlots.clear();
+        groupSlots.clear();
+
+        List<Group> groups = groups(visible);
+        if (groups.isEmpty()) {
+            group = null;
+        } else if (group != null) {
+            Group shown = groups.stream().filter(g -> g.id().equals(group)).findFirst().orElse(null);
+            if (shown == null) {
+                group = null;
+            } else {
+                visible = shown.titles();
+            }
+        }
+        if (!groups.isEmpty() && group == null) {
+            buildChoice(groups, border, accent);
+            return;
+        }
+
         int perPage = Math.max(1, settings().titleSlots.size());
         pages = Math.max(1, (visible.size() + perPage - 1) / perPage);
         page = Math.min(page, pages - 1);
-
-        String name = categoryName(category);
-        String titleKey = pages > 1 ? "menu.title-pages" : "menu.title";
-        String menuTitle = Messages.apply(messages().raw(titleKey), Map.of(
-                "{categorie}", name, "{page}", Integer.toString(page + 1), "{pages}", Integer.toString(pages)));
+        String menuTitle;
+        Map<String, String> placeholders = Map.of("{page}", Integer.toString(page + 1), "{pages}", Integer.toString(pages));
+        if (group == null) {
+            String key = pages > 1 ? "menu.title-pages" : "menu.title";
+            menuTitle = Messages.apply(Messages.apply(messages().raw(key), Map.of("{categorie}", categoryName(category))), placeholders);
+        } else {
+            String key = pages > 1 ? "menu.title-group-pages" : "menu.title-group";
+            String fallback = pages > 1 ? "&8&lTitres &8| {groupe} ({page}/{pages})" : "&8&lTitres &8| {groupe}";
+            String raw = messages().raw(key);
+            menuTitle = Messages.apply(Messages.apply(raw.isBlank() ? fallback : raw, Map.of("{groupe}", groupTitle())), placeholders);
+        }
         inventory = Bukkit.createInventory(this, settings().size(), Messages.component(menuTitle));
-
-        ItemStack border = pane(settings().borderMaterial, false);
         for (int slot : settings().borderSlots) {
             inventory.setItem(slot, border);
         }
-        Settings.Category current = settings().categories.get(category);
-        ItemStack accent = pane(settings().accentMaterial, current != null && current.accentGlint());
         for (int slot : settings().accentSlots) {
             inventory.setItem(slot, accent);
         }
-
-        slots.clear();
-        ownedSlots.clear();
         List<Integer> titleSlots = settings().titleSlots;
         for (int i = 0; i < titleSlots.size(); i++) {
             int index = page * perPage + i;
-            int slot = titleSlots.get(i);
-            if (index >= visible.size()) {
-                inventory.setItem(slot, null);
-                continue;
+            if (index < visible.size()) {
+                placeTitle(titleSlots.get(i), visible.get(index));
             }
-            Title title = visible.get(index);
-            boolean owned = viewer.hasPermission(title.permission());
-            if (!owned && current != null && current.unowned() == Settings.Unowned.LOCKED) {
-                inventory.setItem(slot, lockedItem());
-                continue;
-            }
-            slots.put(slot, title);
-            ownedSlots.put(slot, owned);
-            inventory.setItem(slot, titleItem(title, owned, false));
         }
-
-        inventory.setItem(settings().removeSlot, removeItem());
         if (page > 0) {
             inventory.setItem(settings().previousSlot, pageItem("menu.previous", page));
         }
         if (page < pages - 1) {
             inventory.setItem(settings().nextSlot, pageItem("menu.next", page + 2));
         }
+        addButtons();
+    }
+
+    /** Boutons communs : retirer, catégorie suivante, retour. */
+    private void addButtons() {
+        inventory.setItem(settings().removeSlot, removeItem());
         if (categoryOrder.size() > 1) {
             inventory.setItem(settings().switchSlot, switchItem());
         }
-        if (hasBack()) {
-            inventory.setItem(settings().backSlot, backItem());
+        int back = settings().backSlot;
+        if (hasBack() || (group != null && back >= 0 && back < settings().size())) {
+            inventory.setItem(back, backItem());
         }
+    }
+
+    /** Un titre dans une case : le titre, ou une barrière pour un titre non possédé d'une catégorie « locked ». */
+    private void placeTitle(int slot, Title title) {
+        boolean owned = viewer.hasPermission(title.permission());
+        if (!owned && unowned == Settings.Unowned.LOCKED) {
+            inventory.setItem(slot, lockedItem());
+            return;
+        }
+        slots.put(slot, title);
+        ownedSlots.put(slot, owned);
+        inventory.setItem(slot, titleItem(title, owned, false));
+    }
+
+    /**
+     * Groupe affiché dans le choix d'une catégorie rangée par groupes : le groupe de titles.yml (null pour les titres
+     * sans groupe connu) et ses titres visibles du joueur.
+     */
+    private record Group(String id, TitleGroup definition, List<Title> titles) {
+    }
+
+    /** Groupes de la catégorie qui ont au moins un titre visible, dans l'ordre de titles.yml ; vide sans groupes. */
+    private List<Group> groups(List<Title> visible) {
+        List<TitleGroup> definitions = plugin.titles().groups(category);
+        if (definitions.isEmpty()) {
+            return List.of();
+        }
+        Map<String, List<Title>> byGroup = new LinkedHashMap<>();
+        for (TitleGroup definition : definitions) {
+            byGroup.put(definition.id(), new ArrayList<>());
+        }
+        List<Title> others = new ArrayList<>();
+        for (Title title : visible) {
+            List<Title> list = title.group() == null ? null : byGroup.get(title.group());
+            (list == null ? others : list).add(title);
+        }
+        List<Group> out = new ArrayList<>();
+        for (TitleGroup definition : definitions) {
+            List<Title> list = byGroup.get(definition.id());
+            if (!list.isEmpty()) {
+                out.add(new Group(definition.id(), definition, list));
+            }
+        }
+        if (!others.isEmpty()) {
+            out.add(new Group(OTHERS, null, others));
+        }
+        return out;
+    }
+
+    /**
+     * Choix du groupe : une icône par groupe sur la ligne du milieu, séparées par des vitres d'accent, le reste en
+     * bordure. Un clic sur une icône ouvre les titres du groupe.
+     */
+    private void buildChoice(List<Group> groups, ItemStack border, ItemStack accent) {
+        pages = 1;
+        page = 0;
+        String menuTitle = Messages.apply(messages().raw("menu.title"), Map.of("{categorie}", categoryName(category)));
+        inventory = Bukkit.createInventory(this, settings().size(), Messages.component(menuTitle));
+        for (int slot = 0; slot < settings().size(); slot++) {
+            inventory.setItem(slot, border);
+        }
+        List<Integer> places = choiceSlots(groups.size());
+        if (places.size() > 1 && places.get(places.size() - 1) - places.getFirst() < 9) {
+            for (int slot = places.getFirst() + 1; slot < places.get(places.size() - 1); slot++) {
+                inventory.setItem(slot, accent);
+            }
+        }
+        for (int i = 0; i < groups.size() && i < places.size(); i++) {
+            inventory.setItem(places.get(i), groupItem(groups.get(i)));
+            groupSlots.put(places.get(i), groups.get(i).id());
+        }
+        addButtons();
+    }
+
+    /**
+     * Cases des icônes de groupe : menu.group-slots, sinon centrées sur la ligne du milieu (une case d'écart jusqu'à
+     * quatre groupes, côte à côte jusqu'à sept), puis les cases intérieures restantes.
+     */
+    private List<Integer> choiceSlots(int count) {
+        List<Integer> configured = settings().groupSlots;
+        if (!configured.isEmpty()) {
+            return configured;
+        }
+        int rows = settings().rows;
+        int middle = (rows / 2) * 9;
+        List<Integer> out = new ArrayList<>();
+        if (count <= 4) {
+            for (int i = 0; i < count; i++) {
+                out.add(middle + 4 - (count - 1) + 2 * i);
+            }
+        } else if (count <= 7) {
+            for (int i = 0; i < count; i++) {
+                out.add(middle + 4 - (count - 1) / 2 + i);
+            }
+        } else {
+            for (int row = 1; row < rows - 1; row++) {
+                for (int column = 1; column < 8; column++) {
+                    out.add(row * 9 + column);
+                }
+            }
+        }
+        return out;
+    }
+
+    private ItemStack groupItem(Group group) {
+        int owned = 0;
+        for (Title title : group.titles()) {
+            if (viewer.hasPermission(title.permission())) {
+                owned++;
+            }
+        }
+        Map<String, String> placeholders = Map.of("{obtenus}", Integer.toString(owned),
+                "{total}", Integer.toString(group.titles().size()));
+        TitleGroup definition = group.definition();
+        ItemStack item = definition == null ? new ItemStack(Material.NAME_TAG) : plugin.icons().group(definition);
+        ItemMeta meta = item.getItemMeta();
+        String name = definition == null ? messages().raw("menu.group-other") : definition.name();
+        meta.displayName(Messages.itemText(Messages.apply(name.isBlank() ? "&7&lAutres" : name, placeholders)));
+        List<String> lore = new ArrayList<>();
+        if (definition != null) {
+            for (String text : definition.lore()) {
+                lore.add(Messages.apply(papi(text), placeholders));
+            }
+        }
+        List<String> click = messages().rawList("menu.group-open");
+        if (click.isEmpty()) {
+            // messages.yml d'avant la 1.3
+            click = List.of("", "&7&o(( &e&oCliquez pour voir &7&o))");
+        }
+        for (String text : click) {
+            lore.add(Messages.apply(papi(text), placeholders));
+        }
+        meta.lore(Messages.itemLines(lore));
+        meta.addItemFlags(ItemFlag.values());
+        if (definition == null || definition.glint()) {
+            meta.setEnchantmentGlintOverride(true);
+        }
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Nom du groupe affiché, sans couleurs, pour le nom du menu. */
+    private String groupTitle() {
+        TitleGroup definition = plugin.titles().groups(category).stream()
+                .filter(g -> g.id().equals(group)).findFirst().orElse(null);
+        String name = definition == null ? messages().raw("menu.group-other") : definition.name();
+        if (name.isBlank()) {
+            name = "Autres";
+        }
+        return name.replaceAll("(?i)&#[0-9a-f]{6}|&[0-9a-fk-or]", "");
     }
 
     private String categoryName(String id) {
@@ -202,6 +389,14 @@ public final class TitleMenu implements InventoryHolder {
             if (title.hasVariant()) {
                 addLines(lore, "menu.lore-apply-variant", Map.of(
                         "{variant_lower}", variantLabel.toLowerCase(Locale.ROOT), "{variant}", variantLabel));
+            }
+        } else if (unowned == Settings.Unowned.SHOW) {
+            if (messages().rawList("menu.lore-not-owned").isEmpty()) {
+                // messages.yml d'avant la 1.3 : pas de texte, on prend celui des compagnons
+                lore.add("");
+                lore.add("&c✖ &7Non obtenu");
+            } else {
+                addLines(lore, "menu.lore-not-owned", Map.of());
             }
         } else {
             addLines(lore, "menu.lore-buy", Map.of());
@@ -337,6 +532,9 @@ public final class TitleMenu implements InventoryHolder {
         Settings settings = settings();
         Title title = slots.get(slot);
         if (title != null) {
+            if (!Boolean.TRUE.equals(ownedSlots.get(slot)) && unowned == Settings.Unowned.SHOW) {
+                return;
+            }
             if (Boolean.TRUE.equals(ownedSlots.get(slot))) {
                 boolean variant = click.isRightClick() && title.hasVariant();
                 viewer.closeInventory();
@@ -354,6 +552,12 @@ public final class TitleMenu implements InventoryHolder {
                 messages().send(viewer, "buy");
                 plugin.runBuyCommands(viewer);
             }
+            return;
+        }
+        String clickedGroup = groupSlots.get(slot);
+        if (clickedGroup != null) {
+            group = clickedGroup;
+            reopen(category, 0);
             return;
         }
         if (slot == settings.removeSlot) {
@@ -375,12 +579,17 @@ public final class TitleMenu implements InventoryHolder {
             });
             return;
         }
-        if (slot == settings.previousSlot && page > 0) {
+        if (slot == settings.previousSlot && page > 0 && groupSlots.isEmpty()) {
             reopen(category, page - 1);
-        } else if (slot == settings.nextSlot && page < pages - 1) {
+        } else if (slot == settings.nextSlot && page < pages - 1 && groupSlots.isEmpty()) {
             reopen(category, page + 1);
         } else if (slot == settings.switchSlot && categoryOrder.size() > 1) {
+            group = null;
             reopen(nextCategory(), 0);
+        } else if (slot == settings.backSlot && group != null) {
+            // titres d'un groupe : retour au choix du groupe
+            group = null;
+            reopen(category, 0);
         } else if (slot == settings.backSlot && hasBack()) {
             // Au tick suivant : la commande ouvre un autre menu, ce qui ne se fait pas pendant le clic
             plugin.playSound(viewer, settings.soundPage);
@@ -404,13 +613,19 @@ public final class TitleMenu implements InventoryHolder {
     public static final class Icons {
 
         private final Map<String, ItemStack> cache = new HashMap<>();
+        private final Map<String, ItemStack> groups = new HashMap<>();
 
         public void clear() {
             cache.clear();
+            groups.clear();
         }
 
         public ItemStack icon(Title title) {
             return cache.computeIfAbsent(title.id(), id -> create(title.icon())).clone();
+        }
+
+        public ItemStack group(TitleGroup group) {
+            return groups.computeIfAbsent(group.id(), id -> create(group.icon())).clone();
         }
 
         private static ItemStack create(String spec) {

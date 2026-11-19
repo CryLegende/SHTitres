@@ -67,13 +67,16 @@ migration:
 #   unowned : ce que montre un titre non possédé
 #     buy     le titre, avec « Cliquez pour acheter » (buy-commands au clic)
 #     locked  une barrière « Titre non obtenu » (menu.locked-item dans messages.yml)
+#     show    le titre et sa façon de l'obtenir, marqué « Non obtenu » (menu.lore-not-owned) ; le clic ne fait rien
+#   Une catégorie qui a des groupes (groups de titles.yml) s'ouvre sur le choix du groupe : une icône par groupe
+#   (menu.group-slots, sinon centrées), un clic ouvre les titres du groupe, le bouton retour revient au choix.
 #   accent-glint : vitres d'accent enchantées
 categories:
   titres:
     unowned: buy
     accent-glint: false
   speciaux:
-    unowned: locked
+    unowned: show
     accent-glint: true
 
 # Commandes lancées au clic sur un titre non possédé d'une catégorie « buy ». Préfixe player: (en tant que joueur)

@@ -14,8 +14,12 @@ import java.util.logging.Logger;
 public final class Settings {
 
     public enum Unowned {
+        /** Le titre, avec « Cliquez pour acheter ». */
         BUY,
-        LOCKED
+        /** Une barrière « Titre non obtenu ». */
+        LOCKED,
+        /** Le titre et sa façon de l'obtenir, marqué « Non obtenu » ; le clic ne fait rien. */
+        SHOW
     }
 
     public record Category(String id, Unowned unowned, boolean accentGlint) {
@@ -35,6 +39,8 @@ public final class Settings {
 
     public final int rows;
     public final List<Integer> titleSlots;
+    /** Cases des icônes du choix du groupe ; vide : centrées sur la ligne du milieu. */
+    public final List<Integer> groupSlots;
     public final Material borderMaterial;
     public final List<Integer> borderSlots;
     public final Material accentMaterial;
@@ -72,7 +78,15 @@ public final class Settings {
         if (section != null) {
             for (String id : section.getKeys(false)) {
                 String unowned = section.getString(id + ".unowned", "buy");
-                Unowned mode = "locked".equalsIgnoreCase(unowned) ? Unowned.LOCKED : Unowned.BUY;
+                Unowned mode = switch (unowned.toLowerCase(java.util.Locale.ROOT)) {
+                    case "locked" -> Unowned.LOCKED;
+                    case "show" -> Unowned.SHOW;
+                    case "buy" -> Unowned.BUY;
+                    default -> {
+                        logger.warning("config.yml : categories." + id + ".unowned « " + unowned + " » inconnu (buy, locked, show), buy retenu");
+                        yield Unowned.BUY;
+                    }
+                };
                 map.put(id, new Category(id, mode, section.getBoolean(id + ".accent-glint", false)));
             }
         }
@@ -84,6 +98,7 @@ public final class Settings {
 
         this.rows = Math.clamp(yaml.getInt("menu.rows", 5), 1, 6);
         this.titleSlots = slots(yaml.getIntegerList("menu.title-slots"));
+        this.groupSlots = slots(yaml.getIntegerList("menu.group-slots"));
         this.borderMaterial = material(yaml.getString("menu.border.material"), Material.BLACK_STAINED_GLASS_PANE, logger);
         this.borderSlots = slots(yaml.getIntegerList("menu.border.slots"));
         this.accentMaterial = material(yaml.getString("menu.accent.material"), Material.PURPLE_STAINED_GLASS_PANE, logger);
