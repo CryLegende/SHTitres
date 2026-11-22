@@ -62,12 +62,17 @@ menu:
     - "{obtention}"
   lore-worn:
     - ""
-    - "&a&l✔ &aTitre porté"
+    - "&a✔ Titre équipé"
   lore-apply:
     - ""
-    - "&7&o(( &e&oClic gauche &7&opour appliquer &7&o))"
+    - "&7&o(( &e&oClic gauche &7&opour équiper &7&o))"
   lore-apply-variant:
-    - "&7&o(( &e&oClic droit &7&opour appliquer : {variant_lower} &7&o))"
+    - "&7&o(( &e&oClic droit &7&opour équiper : {variant_lower} &7&o))"
+  # Titre porté : un clic le retire ; avec une seconde version, l'autre clic équipe l'autre version
+  lore-remove:
+    - "&7&o(( &c&oClic gauche &7&opour le retirer &7&o))"
+  lore-remove-variant:
+    - "&7&o(( &c&oClic droit &7&opour le retirer &7&o))"
   lore-buy:
     - ""
     - "&7&o(( &e&oCliquez &7&opour acheter &7&o))"
@@ -96,13 +101,26 @@ menu:
       - " &8• &7Titre actuel : {titre}"
       - " &8• %shnetworklevel_bonus_titre_etat% &7d'exp de network"
       - ""
-      - "&8&o(( &c&oCliquez pour le retirer &8&o))"
+      - "&7&o(( &c&oCliquez pour le retirer &7&o))"
     lore-none:
       - ""
       - " &8• &7Titre actuel : &cAucun"
       - " &8• %shnetworklevel_bonus_titre_etat% &7d'exp de network"
       - ""
-      - "&8&o(( &7&oChoisissez un titre &8&o))"
+      - "&7&o(( &e&oChoisissez un titre &7&o))"
+  # Fiole d'information (menu.buttons.bonus dans config.yml)
+  bonus:
+    name: "&d&lBonus d'exp de network"
+    lore:
+      - ""
+      - "&8&l• &fChaque cosmétique équipé vous"
+      - "&fdonne plus d'&bexp de network&f."
+      - ""
+      - "%shnetworklevel_bonus_titre_etat%"
+      - "%shnetworklevel_bonus_particules_etat%"
+      - "%shnetworklevel_bonus_compagnon_etat%"
+      - ""
+      - "&fBonus actuel : &d+%shnetworklevel_bonus%%"
   previous:
     name: "&fPage précédente"
     lore:

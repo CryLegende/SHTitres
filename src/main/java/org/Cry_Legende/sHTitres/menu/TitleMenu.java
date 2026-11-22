@@ -178,6 +178,10 @@ public final class TitleMenu implements InventoryHolder {
 
     /** Boutons communs : retirer, catégorie suivante, retour. */
     private void addButtons() {
+        int bonus = settings().bonusSlot;
+        if (bonus >= 0 && bonus < settings().size()) {
+            inventory.setItem(bonus, bonusItem());
+        }
         inventory.setItem(settings().removeSlot, removeItem());
         if (categoryOrder.size() > 1) {
             inventory.setItem(settings().switchSlot, switchItem());
@@ -381,14 +385,20 @@ public final class TitleMenu implements InventoryHolder {
                 }
             }
         }
+        Map<String, String> variantValues = Map.of(
+                "{variant_lower}", variantLabel.toLowerCase(Locale.ROOT), "{variant}", variantLabel);
         if (wearing) {
+            // Un clic sur le titre porté le retire ; le clic droit change de version quand le titre en a deux
+            boolean wornVariant = worn.variant() && title.hasVariant();
             addLines(lore, "menu.lore-worn", Map.of());
-        }
-        if (owned) {
+            addLines(lore, wornVariant ? "menu.lore-apply" : "menu.lore-remove", Map.of());
+            if (title.hasVariant()) {
+                addLines(lore, wornVariant ? "menu.lore-remove-variant" : "menu.lore-apply-variant", variantValues);
+            }
+        } else if (owned) {
             addLines(lore, "menu.lore-apply", Map.of());
             if (title.hasVariant()) {
-                addLines(lore, "menu.lore-apply-variant", Map.of(
-                        "{variant_lower}", variantLabel.toLowerCase(Locale.ROOT), "{variant}", variantLabel));
+                addLines(lore, "menu.lore-apply-variant", variantValues);
             }
         } else if (unowned == Settings.Unowned.SHOW) {
             if (messages().rawList("menu.lore-not-owned").isEmpty()) {
@@ -442,6 +452,19 @@ public final class TitleMenu implements InventoryHolder {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Messages.itemText(messages().raw("menu.locked-item.name")));
         meta.lore(Messages.itemLines(messages().rawList("menu.locked-item.lore")));
+        meta.addItemFlags(ItemFlag.values());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Fiole d'information : ce que rapporte chaque cosmétique équipé en exp de network. */
+    private ItemStack bonusItem() {
+        ItemStack item = new ItemStack(settings().bonusMaterial);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Messages.itemText(papi(messages().raw("menu.bonus.name"))));
+        List<String> lore = new ArrayList<>();
+        addLines(lore, "menu.bonus.lore", Map.of());
+        meta.lore(Messages.itemLines(lore));
         meta.addItemFlags(ItemFlag.values());
         item.setItemMeta(meta);
         return item;
@@ -537,6 +560,11 @@ public final class TitleMenu implements InventoryHolder {
             }
             if (Boolean.TRUE.equals(ownedSlots.get(slot))) {
                 boolean variant = click.isRightClick() && title.hasVariant();
+                Selections.Worn current = plugin.selections().worn(viewer.getUniqueId());
+                if (current != null && current.owned() && current.titleId().equals(title.id()) && current.variant() == variant) {
+                    removeWorn();
+                    return;
+                }
                 viewer.closeInventory();
                 plugin.selections().select(viewer, title, variant).whenComplete((ignored, error) -> {
                     if (error != null) {
@@ -561,22 +589,7 @@ public final class TitleMenu implements InventoryHolder {
             return;
         }
         if (slot == settings.removeSlot) {
-            Title shown = plugin.selections().shownTitle(viewer.getUniqueId());
-            Selections.Worn worn = plugin.selections().worn(viewer.getUniqueId());
-            if (worn == null) {
-                return;
-            }
-            Rendering rendering = plugin.selections().rendering(viewer.getUniqueId());
-            String text = rendering != null ? rendering.still() : shown != null ? shown.rendering().still() : "";
-            viewer.closeInventory();
-            plugin.selections().clear(viewer).whenComplete((ignored, error) -> {
-                if (error != null) {
-                    messages().send(viewer, "storage-error");
-                    return;
-                }
-                messages().send(viewer, "removed", Map.of("{titre}", text));
-                plugin.playSound(viewer, settings.soundRemove);
-            });
+            removeWorn();
             return;
         }
         if (slot == settings.previousSlot && page > 0 && groupSlots.isEmpty()) {
@@ -591,14 +604,33 @@ public final class TitleMenu implements InventoryHolder {
             group = null;
             reopen(category, 0);
         } else if (slot == settings.backSlot && hasBack()) {
-            // Au tick suivant : la commande ouvre un autre menu, ce qui ne se fait pas pendant le clic
-            plugin.playSound(viewer, settings.soundPage);
+            // Au tick suivant : la commande ouvre un autre menu (qui joue son propre son d'ouverture), ce qui ne se fait pas pendant le clic
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (viewer.isOnline()) {
                     plugin.runBackCommands(viewer);
                 }
             });
         }
+    }
+
+    /** Retire le titre porté (bouton de retrait, ou clic sur le titre porté). */
+    private void removeWorn() {
+        Selections.Worn worn = plugin.selections().worn(viewer.getUniqueId());
+        if (worn == null) {
+            return;
+        }
+        Title shown = plugin.selections().shownTitle(viewer.getUniqueId());
+        Rendering rendering = plugin.selections().rendering(viewer.getUniqueId());
+        String text = rendering != null ? rendering.still() : shown != null ? shown.rendering().still() : "";
+        viewer.closeInventory();
+        plugin.selections().clear(viewer).whenComplete((ignored, error) -> {
+            if (error != null) {
+                messages().send(viewer, "storage-error");
+                return;
+            }
+            messages().send(viewer, "removed", Map.of("{titre}", text));
+            plugin.playSound(viewer, settings().soundRemove);
+        });
     }
 
     private void reopen(String newCategory, int newPage) {

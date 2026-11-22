@@ -145,6 +145,8 @@ menu:
     remove: 40
     next: 41
     switch: 44
+    # Fiole d'information (bonus d'exp de network, menu.bonus dans messages.yml). -1 : pas de fiole.
+    bonus: 4
     # Bouton de retour (vers un menu parent). -1 ou aucune commande dans back-commands : pas de bouton.
     back: 36
   # Commandes du bouton de retour, mêmes préfixes que buy-commands. Vide : pas de bouton.
@@ -152,9 +154,10 @@ menu:
   back-material: PAPER
   switch-material: END_CRYSTAL
   page-material: ARROW
+  bonus-material: EXPERIENCE_BOTTLE
   # Sons (clés Minecraft). Vide : aucun son.
   sounds:
     open: "ui.toast.in"
     select: "entity.horse.armor"
     remove: "entity.villager.trading"
-    page: "ui.button.click"
+    page: "ui.toast.in"

@@ -49,6 +49,9 @@ public final class Settings {
     public final int removeSlot;
     public final int nextSlot;
     public final int switchSlot;
+    /** Case de la fiole « bonus d'exp de network » ; -1 : pas de fiole. */
+    public final int bonusSlot;
+    public final Material bonusMaterial;
     /** Case du bouton de retour ; -1 : pas de bouton. */
     public final int backSlot;
     public final Material backMaterial;
@@ -107,6 +110,8 @@ public final class Settings {
         this.removeSlot = yaml.getInt("menu.buttons.remove", 40);
         this.nextSlot = yaml.getInt("menu.buttons.next", 41);
         this.switchSlot = yaml.getInt("menu.buttons.switch", 44);
+        this.bonusSlot = yaml.getInt("menu.buttons.bonus", -1);
+        this.bonusMaterial = material(yaml.getString("menu.bonus-material"), Material.EXPERIENCE_BOTTLE, logger);
         this.backSlot = yaml.getInt("menu.buttons.back", -1);
         this.backMaterial = material(yaml.getString("menu.back-material"), Material.PAPER, logger);
         this.backCommands = yaml.getStringList("menu.back-commands");

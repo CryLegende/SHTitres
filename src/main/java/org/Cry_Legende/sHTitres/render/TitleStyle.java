@@ -89,7 +89,8 @@ public final class TitleStyle {
         if (miniMessage == null || miniMessage.isEmpty()) {
             return out;
         }
-        flatten(MINI_MESSAGE.deserialize(miniMessage), Style.empty(), out);
+        // MiniMessage ne connaît pas &r : il resterait en texte, et l'animation le colorerait lettre par lettre
+        flatten(MINI_MESSAGE.deserialize(miniMessage.replace("&r", "").replace("§r", "")), Style.empty(), out);
         return out;
     }
 

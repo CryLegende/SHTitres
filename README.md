@@ -58,6 +58,10 @@ Alias de `/titres` : `/titre`, `/tags`, `/tag`, `/titres2`, `/titre_speciaux`, `
 
 Une catégorie peut être rangée en groupes (section `groups` de `titles.yml`, clé `group` de chaque titre). Elle s'ouvre alors sur le choix du groupe : une icône par groupe, avec le nombre de titres obtenus. Un clic ouvre les titres du groupe ; le bouton retour revient au choix. Avec `unowned: show` (`config.yml`), un titre non possédé est affiché avec sa façon de l'obtenir et marqué « Non obtenu ».
 
+### Menu
+
+Un clic sur le titre porté le retire (avec une seconde version, le clic droit équipe l'autre version). La fiole d'exp de network (`menu.buttons.bonus`, texte `menu.bonus` de `messages.yml`) rappelle le bonus de chaque cosmétique équipé, comme dans les autres menus de cosmétiques. Les sons du menu se règlent dans `menu.sounds` : `open` à l'ouverture, `page` à chaque changement de page, de groupe ou de catégorie, `select` et `remove` au choix et au retrait d'un titre.
+
 ## Placeholders
 
 | Placeholder | Valeur |
