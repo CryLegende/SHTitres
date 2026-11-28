@@ -55,6 +55,10 @@ public final class TitleMenu implements InventoryHolder {
     private final Map<Integer, String> groupSlots = new HashMap<>();
     /** Ce que montre un titre non possédé de la catégorie affichée. */
     private Settings.Unowned unowned = Settings.Unowned.BUY;
+    /** Affichage choisi par le joueur : tous les titres, ou seulement les siens. */
+    private Settings.Filter filter = Settings.Filter.ALL;
+    /** L'objet « aucun titre » est affiché (affichage « mes titres » vide). */
+    private boolean emptyShown;
     private Inventory inventory;
     /** Titre affiché dans chaque case (possédé ou en vente ; pas les barrières). */
     private final Map<Integer, Title> slots = new HashMap<>();
@@ -117,13 +121,20 @@ public final class TitleMenu implements InventoryHolder {
         }
         Settings.Category current = settings().categories.get(category);
         unowned = current == null ? Settings.Unowned.BUY : current.unowned();
+        filter = plugin.filter(viewer);
+        boolean ownedOnly = filter == Settings.Filter.OWNED;
         ItemStack border = pane(settings().borderMaterial, false);
         ItemStack accent = pane(settings().accentMaterial, current != null && current.accentGlint());
         slots.clear();
         ownedSlots.clear();
         groupSlots.clear();
+        emptyShown = false;
 
         List<Group> groups = groups(visible);
+        if (ownedOnly && !groups.isEmpty()) {
+            // « Mes titres » : seulement les groupes où le joueur a au moins un titre
+            groups.removeIf(g -> owned(g.titles()).isEmpty());
+        }
         if (groups.isEmpty()) {
             group = null;
         } else if (group != null) {
@@ -137,6 +148,10 @@ public final class TitleMenu implements InventoryHolder {
         if (!groups.isEmpty() && group == null) {
             buildChoice(groups, border, accent);
             return;
+        }
+        if (ownedOnly) {
+            // Titres du joueur seulement, les uns à la suite des autres
+            visible = owned(visible);
         }
 
         int perPage = Math.max(1, settings().titleSlots.size());
@@ -173,14 +188,33 @@ public final class TitleMenu implements InventoryHolder {
         if (page < pages - 1) {
             inventory.setItem(settings().nextSlot, pageItem("menu.next", page + 2));
         }
+        int emptySlot = settings().emptySlot;
+        if (ownedOnly && visible.isEmpty() && emptySlot >= 0 && emptySlot < settings().size()) {
+            inventory.setItem(emptySlot, emptyItem());
+            emptyShown = true;
+        }
         addButtons();
     }
 
-    /** Boutons communs : retirer, catégorie suivante, retour. */
+    /** Titres de la liste que le joueur possède, dans le même ordre. */
+    private List<Title> owned(List<Title> titles) {
+        List<Title> out = new ArrayList<>();
+        for (Title title : titles) {
+            if (viewer.hasPermission(title.permission())) {
+                out.add(title);
+            }
+        }
+        return out;
+    }
+
+    /** Boutons communs : retirer, affichage, catégorie suivante, retour. */
     private void addButtons() {
         int bonus = settings().bonusSlot;
         if (bonus >= 0 && bonus < settings().size()) {
             inventory.setItem(bonus, bonusItem());
+        }
+        if (hasFilter()) {
+            inventory.setItem(settings().filterSlot, filterItem());
         }
         inventory.setItem(settings().removeSlot, removeItem());
         if (categoryOrder.size() > 1) {
@@ -505,6 +539,48 @@ public final class TitleMenu implements InventoryHolder {
         return item;
     }
 
+    private boolean hasFilter() {
+        int slot = settings().filterSlot;
+        return slot >= 0 && slot < settings().size();
+    }
+
+    /** Bouton d'affichage : tous les titres, ou seulement ceux du joueur (enchanté quand il ne montre que les siens). */
+    private ItemStack filterItem() {
+        boolean ownedOnly = filter == Settings.Filter.OWNED;
+        String key = ownedOnly ? "menu.filter.owned" : "menu.filter.all";
+        ItemStack item = new ItemStack(settings().filterMaterial);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Messages.itemText(papi(messages().raw(key + ".name"))));
+        List<String> lore = new ArrayList<>();
+        addLines(lore, key + ".lore", Map.of());
+        meta.lore(Messages.itemLines(lore));
+        meta.addItemFlags(ItemFlag.values());
+        if (ownedOnly) {
+            meta.setEnchantmentGlintOverride(true);
+        }
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Objet du milieu quand l'affichage « mes titres » ne montre rien ; un clic remet tous les titres. */
+    private ItemStack emptyItem() {
+        ItemStack item = new ItemStack(settings().emptyMaterial);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Messages.itemText(papi(messages().raw("menu.empty.name"))));
+        List<String> lore = new ArrayList<>();
+        addLines(lore, "menu.empty.lore", Map.of());
+        meta.lore(Messages.itemLines(lore));
+        meta.addItemFlags(ItemFlag.values());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Change l'affichage du joueur (gardé pour ses prochaines ouvertures) et rouvre le menu sur la première page. */
+    private void setFilter(Settings.Filter newFilter) {
+        plugin.setFilter(viewer, newFilter);
+        reopen(category, 0);
+    }
+
     /** Bouton de retour : affiché quand une case et au moins une commande sont configurées. */
     private boolean hasBack() {
         Settings settings = settings();
@@ -586,6 +662,14 @@ public final class TitleMenu implements InventoryHolder {
         if (clickedGroup != null) {
             group = clickedGroup;
             reopen(category, 0);
+            return;
+        }
+        if (hasFilter() && slot == settings.filterSlot) {
+            setFilter(filter == Settings.Filter.OWNED ? Settings.Filter.ALL : Settings.Filter.OWNED);
+            return;
+        }
+        if (emptyShown && slot == settings.emptySlot) {
+            setFilter(Settings.Filter.ALL);
             return;
         }
         if (slot == settings.removeSlot) {

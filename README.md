@@ -60,7 +60,7 @@ Une catégorie peut être rangée en groupes (section `groups` de `titles.yml`, 
 
 ### Menu
 
-Un clic sur le titre porté le retire (avec une seconde version, le clic droit équipe l'autre version). La fiole d'exp de network (`menu.buttons.bonus`, texte `menu.bonus` de `messages.yml`) rappelle le bonus de chaque cosmétique équipé, comme dans les autres menus de cosmétiques. Les sons du menu se règlent dans `menu.sounds` : `open` à l'ouverture, `page` à chaque changement de page, de groupe ou de catégorie, `select` et `remove` au choix et au retrait d'un titre.
+Un clic sur le titre porté le retire (avec une seconde version, le clic droit équipe l'autre version). Le bouton d'affichage (entonnoir, `menu.buttons.filter`) passe de tous les titres à seulement ceux du joueur, rangés à la suite sans cases vides ; dans une catégorie rangée par groupes, seuls les groupes où il a un titre restent. Le choix est gardé dans les données du joueur (sur chaque serveur) ; `menu.filter-default` règle l'affichage de départ, et un objet au milieu (`menu.empty-slot`) le dit quand il n'a encore aucun titre à montrer. La fiole d'exp de network (`menu.buttons.bonus`, texte `menu.bonus` de `messages.yml`) rappelle le bonus de chaque cosmétique équipé, comme dans les autres menus de cosmétiques. Les sons du menu se règlent dans `menu.sounds` : `open` à l'ouverture, `page` à chaque changement de page, de groupe ou de catégorie, `select` et `remove` au choix et au retrait d'un titre.
 
 ## Placeholders
 

@@ -13,6 +13,7 @@ import org.Cry_Legende.sHTitres.player.Selections;
 import org.Cry_Legende.sHTitres.storage.Storage;
 import org.Cry_Legende.sHTitres.title.TitleRegistry;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.SoundCategory;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
@@ -25,6 +26,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -35,6 +37,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -50,6 +53,8 @@ public final class SHTitres extends JavaPlugin implements Listener {
     private BukkitTask frameTask;
     private BukkitTask ownershipTask;
     private TitresExpansion expansion;
+    /** Affichage choisi dans le menu (tous les titres / mes titres), gardé dans les données du joueur sur ce serveur. */
+    private NamespacedKey filterKey;
 
     /** Fichiers lus d'un coup : rien n'est remplacé si l'un d'eux est invalide. */
     private record Loaded(Settings settings, Messages messages, TitleLoader.Result titles) {
@@ -71,6 +76,7 @@ public final class SHTitres extends JavaPlugin implements Listener {
             return;
         }
         apply(loaded);
+        filterKey = new NamespacedKey(this, "affichage");
 
         try {
             storage = new Storage(settings.database);
@@ -265,6 +271,16 @@ public final class SHTitres extends JavaPlugin implements Listener {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.substring("console:".length()).trim());
             }
         }
+    }
+
+    /** Affichage du menu choisi par le joueur ; menu.filter-default s'il n'a jamais touché au bouton. */
+    public Settings.Filter filter(Player player) {
+        Settings.Filter stored = Settings.Filter.parse(player.getPersistentDataContainer().get(filterKey, PersistentDataType.STRING));
+        return stored == null ? settings.filterDefault : stored;
+    }
+
+    public void setFilter(Player player, Settings.Filter filter) {
+        player.getPersistentDataContainer().set(filterKey, PersistentDataType.STRING, filter.name().toLowerCase(Locale.ROOT));
     }
 
     public boolean hasPlaceholderApi() {

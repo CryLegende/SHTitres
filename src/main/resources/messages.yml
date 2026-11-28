@@ -143,3 +143,31 @@ menu:
       - "&8• &7Cliquez ici pour voir"
       - "&7les {categorie_lower}"
       - ""
+  # Bouton d'affichage (menu.buttons.filter dans config.yml) : « all » quand le menu montre tous les titres,
+  # « owned » quand il ne montre que ceux du joueur
+  filter:
+    all:
+      name: "&eAffichage : &fTous les titres"
+      lore:
+        - ""
+        - " &a» &fTous les titres"
+        - " &8» &7Mes titres seulement"
+        - ""
+        - "&7&o(( &e&oCliquez pour changer &7&o))"
+    owned:
+      name: "&eAffichage : &fMes titres"
+      lore:
+        - ""
+        - " &8» &7Tous les titres"
+        - " &a» &fMes titres seulement"
+        - ""
+        - "&7&o(( &e&oCliquez pour changer &7&o))"
+  # Objet du milieu quand l'affichage « mes titres » ne montre aucun titre ; un clic remet tous les titres
+  empty:
+    name: "&7Aucun titre obtenu"
+    lore:
+      - ""
+      - "&8• &7Vous n'avez encore aucun"
+      - "&7titre dans cette catégorie."
+      - ""
+      - "&7&o(( &e&oCliquez pour voir tous les titres &7&o))"

@@ -25,6 +25,24 @@ public final class Settings {
     public record Category(String id, Unowned unowned, boolean accentGlint) {
     }
 
+    /** Ce que montre le menu : tous les titres, ou seulement ceux du joueur (bouton d'affichage). */
+    public enum Filter {
+        ALL,
+        OWNED;
+
+        /** all / owned (tous / obtenus acceptés), null si inconnu. */
+        public static Filter parse(String text) {
+            if (text == null) {
+                return null;
+            }
+            return switch (text.trim().toLowerCase(java.util.Locale.ROOT)) {
+                case "all", "tous" -> ALL;
+                case "owned", "obtenus" -> OWNED;
+                default -> null;
+            };
+        }
+    }
+
     public record Database(String host, int port, String name, String username, String password, int poolSize) {
     }
 
@@ -57,6 +75,14 @@ public final class Settings {
     public final Material backMaterial;
     public final List<String> backCommands;
     public final Material switchMaterial;
+    /** Case du bouton d'affichage (tous les titres / mes titres) ; -1 : pas de bouton. */
+    public final int filterSlot;
+    public final Material filterMaterial;
+    /** Affichage d'un joueur qui n'a encore jamais touché au bouton. */
+    public final Filter filterDefault;
+    /** Case et matériau de l'objet « aucun titre » quand l'affichage « mes titres » est vide. */
+    public final int emptySlot;
+    public final Material emptyMaterial;
     public final Material pageMaterial;
     public final String soundOpen;
     public final String soundSelect;
@@ -116,6 +142,17 @@ public final class Settings {
         this.backMaterial = material(yaml.getString("menu.back-material"), Material.PAPER, logger);
         this.backCommands = yaml.getStringList("menu.back-commands");
         this.switchMaterial = material(yaml.getString("menu.switch-material"), Material.END_CRYSTAL, logger);
+        this.filterSlot = yaml.getInt("menu.buttons.filter", -1);
+        this.filterMaterial = material(yaml.getString("menu.filter-material"), Material.HOPPER, logger);
+        String filter = yaml.getString("menu.filter-default", "all");
+        Filter parsed = Filter.parse(filter);
+        if (parsed == null) {
+            logger.warning("config.yml : menu.filter-default « " + filter + " » inconnu (all, owned), all retenu");
+            parsed = Filter.ALL;
+        }
+        this.filterDefault = parsed;
+        this.emptySlot = yaml.getInt("menu.empty-slot", 22);
+        this.emptyMaterial = material(yaml.getString("menu.empty-material"), Material.GRAY_DYE, logger);
         this.pageMaterial = material(yaml.getString("menu.page-material"), Material.ARROW, logger);
         this.soundOpen = yaml.getString("menu.sounds.open", "");
         this.soundSelect = yaml.getString("menu.sounds.select", "");

@@ -33,6 +33,8 @@
 #   Pour un nametag animé avec UnlimitedNametags, mettre %shtitres_titre_anime% à 2 ticks dans
 #   performance.placeholderUpdateRates (même cadence que animation.frame-ticks).
 #
+# Menu : le bouton d'affichage (menu.buttons.filter) montre tous les titres, ou seulement ceux du joueur ;
+# le choix du joueur est gardé dans ses données, sur chaque serveur.
 # Messages et textes du menu : messages.yml. Titres : titles.yml.
 
 # Base partagée par les serveurs qui affichent les titres. La table shtitres_players est créée au démarrage.
@@ -149,12 +151,22 @@ menu:
     bonus: 4
     # Bouton de retour (vers un menu parent). -1 ou aucune commande dans back-commands : pas de bouton.
     back: 36
+    # Bouton d'affichage : tous les titres, ou seulement ceux du joueur (menu.filter dans messages.yml).
+    # -1 : pas de bouton.
+    filter: 42
   # Commandes du bouton de retour, mêmes préfixes que buy-commands. Vide : pas de bouton.
   back-commands: []
   back-material: PAPER
   switch-material: END_CRYSTAL
   page-material: ARROW
   bonus-material: EXPERIENCE_BOTTLE
+  filter-material: HOPPER
+  # Affichage d'un joueur qui n'a jamais touché au bouton : all (tous les titres) ou owned (seulement les siens).
+  filter-default: all
+  # Objet du milieu quand l'affichage « seulement les siens » ne montre aucun titre (menu.empty dans
+  # messages.yml) ; un clic remet tous les titres. -1 : pas d'objet.
+  empty-slot: 22
+  empty-material: GRAY_DYE
   # Sons (clés Minecraft). Vide : aucun son.
   sounds:
     open: "ui.toast.in"
