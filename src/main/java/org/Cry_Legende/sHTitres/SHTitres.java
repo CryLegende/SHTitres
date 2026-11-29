@@ -247,10 +247,22 @@ public final class SHTitres extends JavaPlugin implements Listener {
         selections.quit(event.getPlayer().getUniqueId());
     }
 
-    public void playSound(Player player, String key) {
-        if (key != null && !key.isBlank()) {
-            player.playSound(player.getLocation(), key, SoundCategory.MASTER, 1f, 1f);
+    /** Joue un son de la config : clé Minecraft, ou clé;volume;hauteur (clé seule = volume et hauteur à 1). Vide ou none : rien. */
+    public void playSound(Player player, String spec) {
+        if (spec == null || spec.isBlank() || spec.trim().equalsIgnoreCase("none")) {
+            return;
         }
+        String[] parts = spec.split(";");
+        float volume = 1f;
+        float pitch = 1f;
+        try {
+            if (parts.length > 1) volume = Float.parseFloat(parts[1].trim());
+            if (parts.length > 2) pitch = Float.parseFloat(parts[2].trim());
+        } catch (NumberFormatException e) {
+            getLogger().warning("Son illisible dans config.yml (menu.sounds) : " + spec);
+            return;
+        }
+        player.playSound(player.getLocation(), parts[0].trim(), SoundCategory.MASTER, volume, pitch);
     }
 
     public void runBuyCommands(Player player) {

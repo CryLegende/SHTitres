@@ -167,9 +167,15 @@ menu:
   # messages.yml) ; un clic remet tous les titres. -1 : pas d'objet.
   empty-slot: 22
   empty-material: GRAY_DYE
-  # Sons (clés Minecraft). Vide : aucun son.
+  # Sons : clé Minecraft;volume;hauteur (la clé seule garde volume et hauteur à 1). Vide ou none : aucun son.
   sounds:
-    open: "ui.toast.in"
-    select: "entity.horse.armor"
-    remove: "entity.villager.trading"
-    page: "ui.toast.in"
+    # Ouverture du menu par la commande : aucun son
+    open: ""
+    # Titre porté
+    select: "entity.experience_orb.pickup;0.35;1.2"
+    # Titre retiré
+    remove: "entity.experience_orb.pickup;0.35;1.2"
+    # Page suivante ou précédente, catégorie ou groupe, bouton Retour
+    page: "item.book.page_turn;0.8;1.0"
+    # Bouton d'affichage (tous les titres ou seulement les miens)
+    filter: "ui.button.click;0.25;1.0"

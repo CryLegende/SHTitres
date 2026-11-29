@@ -578,7 +578,7 @@ public final class TitleMenu implements InventoryHolder {
     /** Change l'affichage du joueur (gardé pour ses prochaines ouvertures) et rouvre le menu sur la première page. */
     private void setFilter(Settings.Filter newFilter) {
         plugin.setFilter(viewer, newFilter);
-        reopen(category, 0);
+        reopen(category, 0, settings().soundFilter);
     }
 
     /** Bouton de retour : affiché quand une case et au moins une commande sont configurées. */
@@ -688,7 +688,8 @@ public final class TitleMenu implements InventoryHolder {
             group = null;
             reopen(category, 0);
         } else if (slot == settings.backSlot && hasBack()) {
-            // Au tick suivant : la commande ouvre un autre menu (qui joue son propre son d'ouverture), ce qui ne se fait pas pendant le clic
+            // Au tick suivant : la commande ouvre un autre menu (sans bruit à son ouverture), ce qui ne se fait pas pendant le clic
+            plugin.playSound(viewer, settings.soundPage);
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (viewer.isOnline()) {
                     plugin.runBackCommands(viewer);
@@ -718,11 +719,15 @@ public final class TitleMenu implements InventoryHolder {
     }
 
     private void reopen(String newCategory, int newPage) {
+        reopen(newCategory, newPage, settings().soundPage);
+    }
+
+    private void reopen(String newCategory, int newPage, String sound) {
         category = newCategory;
         page = newPage;
         build();
         viewer.openInventory(inventory);
-        plugin.playSound(viewer, settings().soundPage);
+        plugin.playSound(viewer, sound);
     }
 
     /** Icônes des titres : matériau ou tête « basehead-&lt;texture&gt; ». */

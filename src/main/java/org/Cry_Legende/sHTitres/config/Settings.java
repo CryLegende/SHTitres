@@ -88,6 +88,7 @@ public final class Settings {
     public final String soundSelect;
     public final String soundRemove;
     public final String soundPage;
+    public final String soundFilter;
 
     public Settings(YamlConfiguration yaml, Logger logger) {
         ConfigurationSection db = yaml.getConfigurationSection("database");
@@ -158,6 +159,7 @@ public final class Settings {
         this.soundSelect = yaml.getString("menu.sounds.select", "");
         this.soundRemove = yaml.getString("menu.sounds.remove", "");
         this.soundPage = yaml.getString("menu.sounds.page", "");
+        this.soundFilter = yaml.getString("menu.sounds.filter", "");
     }
 
     public int size() {
