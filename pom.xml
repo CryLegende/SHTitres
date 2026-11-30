@@ -77,12 +77,5 @@
             <version>5.1.0</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Facultatif : seulement pour reprendre les anciens titres posés en suffixe LuckPerms -->
-        <dependency>
-            <groupId>net.luckperms</groupId>
-            <artifactId>api</artifactId>
-            <version>5.4</version>
-            <scope>provided</scope>
-        </dependency>
     </dependencies>
 </project>

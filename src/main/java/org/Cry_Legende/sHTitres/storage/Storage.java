@@ -9,7 +9,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -77,34 +76,6 @@ public final class Storage implements AutoCloseable {
              PreparedStatement statement = connection.prepareStatement("DELETE FROM shtitres_players WHERE uuid = ?")) {
             statement.setString(1, uuid.toString());
             statement.executeUpdate();
-        }
-    }
-
-    /**
-     * Ajoute des titres sans toucher aux joueurs qui en ont déjà un.
-     *
-     * @return nombre de lignes ajoutées
-     */
-    public int insertMissing(Map<UUID, Choice> choices) throws SQLException {
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     "INSERT IGNORE INTO shtitres_players (uuid, title, variant) VALUES (?, ?, ?)")) {
-            int before = count(connection);
-            for (Map.Entry<UUID, Choice> entry : choices.entrySet()) {
-                statement.setString(1, entry.getKey().toString());
-                statement.setString(2, entry.getValue().titleId());
-                statement.setBoolean(3, entry.getValue().variant());
-                statement.addBatch();
-            }
-            statement.executeBatch();
-            return count(connection) - before;
-        }
-    }
-
-    private static int count(Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement();
-             ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM shtitres_players")) {
-            return result.next() ? result.getInt(1) : 0;
         }
     }
 

@@ -7,7 +7,6 @@ import org.Cry_Legende.sHTitres.config.Settings;
 import org.Cry_Legende.sHTitres.config.TitleLoader;
 import org.Cry_Legende.sHTitres.menu.MenuListener;
 import org.Cry_Legende.sHTitres.menu.TitleMenu;
-import org.Cry_Legende.sHTitres.migration.LuckPermsMigration;
 import org.Cry_Legende.sHTitres.papi.TitresExpansion;
 import org.Cry_Legende.sHTitres.player.Selections;
 import org.Cry_Legende.sHTitres.storage.Storage;
@@ -116,13 +115,6 @@ public final class SHTitres extends JavaPlugin implements Listener {
             selections.join(player);
         }
 
-        if (settings.migrateLuckPerms) {
-            if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
-                new LuckPermsMigration(this).run();
-            } else {
-                getLogger().warning("migration.luckperms-suffix activé mais LuckPerms est absent.");
-            }
-        }
         getLogger().info(titles.size() + " titres chargés.");
     }
 

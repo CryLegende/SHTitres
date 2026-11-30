@@ -1,14 +1,10 @@
 package org.Cry_Legende.sHTitres;
 
 import org.Cry_Legende.sHTitres.config.TitleLoader;
-import org.Cry_Legende.sHTitres.migration.LuckPermsMigration;
 import org.Cry_Legende.sHTitres.render.Rendering;
-import org.Cry_Legende.sHTitres.storage.Storage;
 import org.Cry_Legende.sHTitres.title.Title;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import java.io.FileInputStream;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,10 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Hors serveur : rend tous les titres de titles.yml en JSON (aperçu), et teste la table de reprise des suffixes
- * LuckPerms sur une liste de valeurs (une par ligne).
+ * Hors serveur : rend tous les titres de titles.yml en JSON (aperçu).
  * <p>
- * java ... Export &lt;titles.yml&gt; &lt;sortie.json&gt; [suffixes.txt luckperms-migration.yml]
+ * java ... Export &lt;titles.yml&gt; &lt;sortie.json&gt;
  */
 public final class Export {
 
@@ -51,31 +46,6 @@ public final class Export {
         json.append("\n]\n");
         Files.writeString(Path.of(args[1]), json, StandardCharsets.UTF_8);
         System.out.println(result.registry().size() + " titres rendus");
-
-        if (args.length >= 4) {
-            List<LuckPermsMigration.Entry> table;
-            try (InputStream stream = new FileInputStream(args[3])) {
-                table = LuckPermsMigration.readTable(stream);
-            }
-            int matched = 0;
-            int total = 0;
-            for (String line : Files.readAllLines(Path.of(args[2]), StandardCharsets.UTF_8)) {
-                if (line.isBlank()) {
-                    continue;
-                }
-                String[] parts = line.split("\t");
-                String value = parts[0];
-                total++;
-                Storage.Choice choice = LuckPermsMigration.match(table, value);
-                if (choice == null) {
-                    System.out.println("NON RECONNU  " + line);
-                } else {
-                    matched++;
-                    System.out.println("ok " + choice.titleId() + (choice.variant() ? " (variante)" : "") + "  <=  " + line);
-                }
-            }
-            System.out.println(matched + "/" + total + " suffixes reconnus");
-        }
     }
 
     private static String rendering(Rendering rendering) {

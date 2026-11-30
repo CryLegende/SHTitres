@@ -50,7 +50,6 @@ public final class Settings {
     public final String adaptiveColorPlaceholder;
     public final int frameTicks;
     public final int ownershipCheckSeconds;
-    public final boolean migrateLuckPerms;
     /** Catégories dans l'ordre du fichier. */
     public final Map<String, Category> categories;
     public final List<String> buyCommands;
@@ -101,7 +100,6 @@ public final class Settings {
         this.adaptiveColorPlaceholder = yaml.getString("adaptive-color-placeholder", "");
         this.frameTicks = Math.max(1, yaml.getInt("animation.frame-ticks", 2));
         this.ownershipCheckSeconds = Math.max(5, yaml.getInt("ownership-check-seconds", 60));
-        this.migrateLuckPerms = yaml.getBoolean("migration.luckperms-suffix", false);
 
         Map<String, Category> map = new LinkedHashMap<>();
         ConfigurationSection section = yaml.getConfigurationSection("categories");

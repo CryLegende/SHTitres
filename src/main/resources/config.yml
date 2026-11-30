@@ -17,7 +17,7 @@
 #   marchent depuis la console. shtitres.admin donne toutes les sous-commandes.
 #
 # reload : si un fichier est invalide, rien n'est remplacé et le message donne le fichier et l'erreur.
-# database et migration demandent un redémarrage.
+# database demande un redémarrage.
 #
 # Placeholders (PlaceholderAPI) :
 #   %shtitres_titre%               titre du joueur, version fixe (chat, hover, menus)
@@ -57,13 +57,6 @@ animation:
 # Toutes les combien de secondes la permission du titre porté est revérifiée. Un joueur qui perd la permission
 # n'affiche plus le titre ; son choix reste en base et revient s'il la retrouve.
 ownership-check-seconds: 60
-
-# Reprise des titres posés par les anciens menus en suffixe LuckPerms (meta suffix). Au démarrage, chaque suffixe
-# qui correspond à un titre connu devient le titre du joueur (sans écraser un titre déjà choisi dans SHTitres), puis
-# le suffixe est retiré de LuckPerms. Les suffixes inconnus sont laissés et listés dans la console. N'activer que sur
-# un seul serveur.
-migration:
-  luckperms-suffix: false
 
 # Catégories du menu, dans l'ordre. Chaque titre de titles.yml appartient à une catégorie.
 #   unowned : ce que montre un titre non possédé
