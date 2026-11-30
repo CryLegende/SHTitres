@@ -14,7 +14,7 @@
 
 ## Présentation
 
-Un titre s'affiche devant le pseudo, dans le chat et au-dessus du joueur. Utilisé sur : **Opale · Lobby**.
+Un titre s'affiche devant le pseudo, dans le chat et au-dessus du joueur.
 
 Chaque titre est décrit une seule fois dans `titles.yml` : texte en MiniMessage (dégradés, gras), bords (crochets ou symboles du thème), animation, icône du menu, lignes « comment l'obtenir ». Au chargement, le plugin calcule la version fixe du titre et toutes les images de son animation ; les placeholders ne font ensuite que lire l'image courante, depuis n'importe quel thread (les nametags sont résolus en asynchrone).
 
@@ -32,27 +32,7 @@ Un titre peut avoir une seconde version, choisie au clic droit dans le menu : bo
 
 Posséder un titre, c'est avoir sa permission (`tag.<titre>`), donnée par les boxes, les envoys, la boutique ou les événements. Le titre choisi est enregistré en base (table `shtitres_players`) et suit le joueur d'un serveur à l'autre quand les serveurs partagent la base. Un joueur qui perd la permission n'affiche plus le titre ; son choix revient s'il la retrouve.
 
-### Reprise des anciens titres
-
-Les anciens menus posaient le titre en suffixe LuckPerms. Avec `migration.luckperms-suffix: true`, chaque suffixe qui correspond à un titre connu (table `luckperms-migration.yml` du jar, variante comprise) devient le titre du joueur au démarrage, sans écraser un titre déjà choisi, puis le suffixe est retiré de LuckPerms. Les suffixes inconnus restent et sont listés dans la console. À n'activer que sur un serveur.
-
-## Dépendances
-
-- Obligatoires : une base MariaDB ou MySQL
-- Optionnelles : `PlaceholderAPI` (sans lui, les titres ne s'affichent nulle part), `LuckPerms` (reprise des anciens suffixes)
-
-## Commandes
-
-| Commande | Description | Permission |
-|---|---|---|
-| `/titres [groupe]` | Ouvre le menu des titres ; avec un groupe (`/titres noel`), ouvre directement les titres de ce groupe. | `shtitres.use` |
-| `/shtitres set <joueur> <titre> [variant]` | Pose un titre à un joueur. | `shtitres.admin.set` |
-| `/shtitres clear <joueur>` | Retire le titre d'un joueur. | `shtitres.admin.clear` |
-| `/shtitres info <joueur>` | Titre enregistré d'un joueur. | `shtitres.admin.info` |
-| `/shtitres list` | Tous les titres, rendus dans le chat. | `shtitres.admin.list` |
-| `/shtitres reload` | Recharge `config.yml`, `titles.yml` et `messages.yml`. Si un fichier est invalide, rien n'est remplacé. La base et la reprise demandent un redémarrage. | `shtitres.admin.reload` |
-
-Alias de `/titres` : `/titre`, `/tags`, `/tag`, `/titres2`, `/titre_speciaux`, `/titre_speciaux2` (les anciens noms des menus ouvrent la même page qu'avant).
+Utilisé sur : **Opale · Lobby**.
 
 ### Sous-menus par groupe
 
@@ -74,6 +54,36 @@ Un clic sur le titre porté le retire (avec une seconde version, le clic droit �
 
 Le texte rendu utilise les codes `&` et `&#RRGGBB`. Avec UnlimitedNametags, mettre `%shtitres_titre_anime%` à 2 ticks dans `performance.placeholderUpdateRates`.
 
+## Dépendances
+
+- Obligatoires : une base MariaDB ou MySQL
+- Optionnelles : `PlaceholderAPI` (sans lui, les titres ne s'affichent nulle part)
+
+## Commandes
+
+| Commande | Description | Permission |
+|---|---|---|
+| `/titres [groupe]` | Ouvre le menu des titres ; avec un groupe (`/titres noel`), ouvre directement les titres de ce groupe. | `shtitres.use` |
+| `/shtitres set <joueur> <titre> [variant]` | Pose un titre à un joueur. | `shtitres.admin.set` |
+| `/shtitres clear <joueur>` | Retire le titre d'un joueur. | `shtitres.admin.clear` |
+| `/shtitres info <joueur>` | Titre enregistré d'un joueur. | `shtitres.admin.info` |
+| `/shtitres list` | Tous les titres, rendus dans le chat. | `shtitres.admin.list` |
+| `/shtitres reload` | Recharge `config.yml`, `titles.yml` et `messages.yml`. Si un fichier est invalide, rien n'est remplacé. La base demande un redémarrage. | `shtitres.admin.reload` |
+
+Alias de `/titres` : `/titre`, `/tags`, `/tag`, `/titres2`, `/titre_speciaux`, `/titre_speciaux2` (`/titre_speciaux` ouvre les titres spéciaux, `/titres2` la deuxième page des titres, `/titre_speciaux2` la deuxième page des titres spéciaux).
+
+## Permissions
+
+| Permission | Description | Par défaut |
+|---|---|---|
+| `shtitres.use` | Ouvrir le menu des titres avec `/titres`. | `true` |
+| `shtitres.admin` | Toutes les sous-commandes de `/shtitres`. | `op` |
+| `shtitres.admin.set` | `/shtitres set`. | `op` |
+| `shtitres.admin.clear` | `/shtitres clear`. | `op` |
+| `shtitres.admin.info` | `/shtitres info`. | `op` |
+| `shtitres.admin.list` | `/shtitres list`. | `op` |
+| `shtitres.admin.reload` | `/shtitres reload`. | `op` |
+
 ## Configuration
 
 Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
@@ -93,7 +103,7 @@ Java 25 et Maven :
 mvn clean package
 ```
 
-Le jar est généré dans `target/`. `src/test/java/.../Export.java` rend tous les titres en JSON hors serveur (aperçu) et teste la table de reprise sur une liste de suffixes.
+Le jar est généré dans `target/`. `src/test/java/.../Export.java` rend tous les titres en JSON hors serveur (aperçu).
 
 ---
 
