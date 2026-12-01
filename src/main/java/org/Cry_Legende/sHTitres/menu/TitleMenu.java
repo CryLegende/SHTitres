@@ -338,7 +338,7 @@ public final class TitleMenu implements InventoryHolder {
         Map<String, String> placeholders = Map.of("{obtenus}", Integer.toString(owned),
                 "{total}", Integer.toString(group.titles().size()));
         TitleGroup definition = group.definition();
-        ItemStack item = definition == null ? new ItemStack(Material.NAME_TAG) : plugin.icons().group(definition);
+        ItemStack item = definition == null ? new ItemStack(settings().groupOtherMaterial) : plugin.icons().group(definition);
         ItemMeta meta = item.getItemMeta();
         String name = definition == null ? messages().raw("menu.group-other") : definition.name();
         meta.displayName(Messages.itemText(Messages.apply(name.isBlank() ? "&7&lAutres" : name, placeholders)));
@@ -482,7 +482,7 @@ public final class TitleMenu implements InventoryHolder {
     }
 
     private ItemStack lockedItem() {
-        ItemStack item = new ItemStack(Material.BARRIER);
+        ItemStack item = new ItemStack(settings().lockedMaterial);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Messages.itemText(messages().raw("menu.locked-item.name")));
         meta.lore(Messages.itemLines(messages().rawList("menu.locked-item.lore")));

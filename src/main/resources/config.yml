@@ -152,6 +152,10 @@ menu:
   back-material: PAPER
   switch-material: END_CRYSTAL
   page-material: ARROW
+  # Objet d'un titre non possédé dans une catégorie « unowned: locked »
+  locked-material: BARRIER
+  # Icône du groupe « Autres » (titres sans groupe connu d'une catégorie rangée par groupes)
+  group-other-material: NAME_TAG
   bonus-material: EXPERIENCE_BOTTLE
   filter-material: HOPPER
   # Affichage d'un joueur qui n'a jamais touché au bouton : all (tous les titres) ou owned (seulement les siens).

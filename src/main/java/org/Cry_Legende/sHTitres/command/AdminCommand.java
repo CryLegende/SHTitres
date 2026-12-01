@@ -167,7 +167,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         Title title = plugin.titles().get(choice.titleId());
         String text;
         if (title == null) {
-            text = "&c?";
+            text = plugin.messages().raw("admin-info-unknown");
         } else if (online != null) {
             Rendering rendering = plugin.selections().rendering(online.getUniqueId());
             text = rendering != null ? rendering.still() : title.rendering(choice.variant(), -1).still();
@@ -179,7 +179,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 "{player}", name,
                 "{titre}", text,
                 "{id}", choice.titleId(),
-                "{variant}", choice.variant() ? ", variant" : "",
+                "{variant}", choice.variant() ? plugin.messages().raw("admin-info-variant") : "",
                 "{owned}", owned ? "" : plugin.messages().raw("admin-info-not-owned")));
     }
 

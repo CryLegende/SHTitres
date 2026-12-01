@@ -83,6 +83,10 @@ public final class Settings {
     public final int emptySlot;
     public final Material emptyMaterial;
     public final Material pageMaterial;
+    /** Objet d'un titre non possédé d'une catégorie « locked ». */
+    public final Material lockedMaterial;
+    /** Icône du groupe des titres sans groupe connu. */
+    public final Material groupOtherMaterial;
     public final String soundOpen;
     public final String soundSelect;
     public final String soundRemove;
@@ -153,6 +157,8 @@ public final class Settings {
         this.emptySlot = yaml.getInt("menu.empty-slot", 22);
         this.emptyMaterial = material(yaml.getString("menu.empty-material"), Material.GRAY_DYE, logger);
         this.pageMaterial = material(yaml.getString("menu.page-material"), Material.ARROW, logger);
+        this.lockedMaterial = material(yaml.getString("menu.locked-material"), Material.BARRIER, logger);
+        this.groupOtherMaterial = material(yaml.getString("menu.group-other-material"), Material.NAME_TAG, logger);
         this.soundOpen = yaml.getString("menu.sounds.open", "");
         this.soundSelect = yaml.getString("menu.sounds.select", "");
         this.soundRemove = yaml.getString("menu.sounds.remove", "");

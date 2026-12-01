@@ -10,6 +10,8 @@ selected: "&7&l« &a&lSH &8&l» &7Vous avez maintenant le titre {titre}&7 !"
 removed: "&7&l« &e&lSH &8&l» &7Vous avez retiré votre titre {titre}&7."
 buy: "&7&l« &b&lSH &8&l» &7Cliquez ici » &bstore.skyhand.fr"
 storage-error: "&7&l« &c&lSH &8&l» &7Votre titre n'a pas pu être &cenregistré&7, réessayez dans un instant."
+# /titres depuis la console
+in-game-only: "Commande en jeu seulement."
 
 # Administration (/shtitres)
 admin-usage: "&7&l« &e&lSH &8&l» &7Usage : &e/shtitres <{subcommands}>"
@@ -23,6 +25,9 @@ admin-cleared: "&7&l« &a&lSH &8&l» &7Titre de &a{player}&7 retiré."
 admin-info: "&7&l« &e&lSH &8&l» &e{player}&7 : {titre} &8({id}{variant}){owned}"
 admin-info-none: "&7&l« &e&lSH &8&l» &e{player}&7 n'a pas de titre."
 admin-info-not-owned: " &6sans la permission, non affiché"
+# Inséré dans admin-info : {titre} d'un titre qui n'existe plus dans titles.yml, {variant} quand la seconde version est portée
+admin-info-unknown: "&c?"
+admin-info-variant: ", variant"
 admin-list-header: "&7&l« &e&lSH &8&l» &e{count}&7 titres :"
 admin-list-line: " &8• &7{id} &8: {titre}"
 admin-storage-error: "&7&l« &c&lSH &8&l» &7Erreur de base de données, voir la console."

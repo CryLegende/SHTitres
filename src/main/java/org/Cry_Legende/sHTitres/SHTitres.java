@@ -31,9 +31,6 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
@@ -159,14 +156,10 @@ public final class SHTitres extends JavaPlugin implements Listener {
     }
 
     private Loaded loadFiles() throws LoadException {
-        YamlConfiguration config = strict("config.yml");
+        YamlConfiguration config = settingsFile("config.yml", "categories");
         Settings newSettings = new Settings(config, getLogger());
 
-        YamlConfiguration messagesYaml = strict("messages.yml");
-        InputStream bundled = getResource("messages.yml");
-        if (bundled != null) {
-            messagesYaml.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(bundled, StandardCharsets.UTF_8)));
-        }
+        YamlConfiguration messagesYaml = settingsFile("messages.yml", "menu.categories");
         Messages newMessages = new Messages(messagesYaml);
 
         YamlConfiguration titlesYaml = strict("titles.yml");
@@ -187,6 +180,19 @@ public final class SHTitres extends JavaPlugin implements Listener {
             throw new LoadException(name, message);
         }
         return yaml;
+    }
+
+    /** Fichier de réglages : options nouvelles du jar ajoutées au fichier du serveur, valeurs du jar par défaut. */
+    private YamlConfiguration settingsFile(String name, String... contents) throws LoadException {
+        try {
+            return FichierConfig.charger(this, name, contents);
+        } catch (IOException | InvalidConfigurationException e) {
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            if (message.startsWith(name + " : ")) {
+                message = message.substring(name.length() + 3);
+            }
+            throw new LoadException(name, message.lines().findFirst().orElse(""));
+        }
     }
 
     private void apply(Loaded loaded) {
